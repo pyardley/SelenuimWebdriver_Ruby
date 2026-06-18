@@ -1,0 +1,10 @@
+*.gem
+.bundle/
+vendor/bundle/
+log/
+tmp/
+downloads/
+Gemfile.lock
+.idea/
+.vscode/
+reports/

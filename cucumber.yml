@@ -1,0 +1,13 @@
+default: --publish-quiet --format pretty --strict
+smoke: --tags @smoke
+regression: --tags @regression
+contact: --tags @contact
+header: --tags @header
+footer: --tags @footer
+home: --tags @home
+blog: --tags @blog
+portfolio: --tags @portfolio
+resume: --tags @resume
+about: --tags @about
+skills: --tags @skills
+theme: --tags @theme
