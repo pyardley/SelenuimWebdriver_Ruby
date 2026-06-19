@@ -26,7 +26,7 @@ Capybara.register_driver :selenium_chrome do |app|
   options.add_argument('--headless=new') if HEADLESS
   options.add_argument('--no-sandbox')
   options.add_argument('--disable-dev-shm-usage')
-  options.add_argument('--window-size=1440,900')
+  options.add_argument('--window-size=1440,1000')
   options.add_argument('--lang=en-GB')
 
   if MOBILE
@@ -58,7 +58,7 @@ end
 Capybara.register_driver :selenium_edge do |app|
   options = Selenium::WebDriver::Edge::Options.new
   options.add_argument('--headless=new') if HEADLESS
-  options.add_argument('--window-size=1440,900')
+  options.add_argument('--window-size=1440,1000')
   options.add_preference('download.default_directory', DOWNLOAD_DIR)
   options.add_preference('download.prompt_for_download', false)
   options.add_preference('plugins.always_open_pdf_externally', true)

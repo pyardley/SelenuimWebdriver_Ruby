@@ -155,6 +155,10 @@ This screen-captures the browser window via ffmpeg's `gdigrab` input (Windows on
 BASE_URL=https://paulyardley.com bundle exec cucumber -p smoke
 ```
 
+### Change the browser window size
+
+The window size isn't an environment variable — it's set directly in [`features/support/env.rb`](features/support/env.rb) via the `--window-size` Chrome/Edge argument (defaults to `1440,1000`). Edit the `add_argument('--window-size=...')` line in the `:selenium_chrome` ([env.rb:29](features/support/env.rb#L29)) and/or `:selenium_edge` ([env.rb:61](features/support/env.rb#L61)) driver blocks to change it. Firefox has no equivalent argument; resize via `options.add_argument('-width')`/`-height` if needed.
+
 ---
 
 ## Environment Variables
