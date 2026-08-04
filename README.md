@@ -36,6 +36,7 @@ bundle install
 SelenuimWebdriver_Ruby/
 ├── features/                      # Gherkin .feature files (identical to the Playwright suite)
 │   ├── about.feature
+│   ├── accessibility.feature
 │   ├── blog.feature
 │   ├── contact.feature
 │   ├── footer.feature
@@ -45,6 +46,7 @@ SelenuimWebdriver_Ruby/
 │   ├── resume.feature
 │   ├── skills.feature
 │   ├── step_definitions/          # Step definition files
+│   │   ├── accessibility_steps.rb # axe-core WCAG audit assertion
 │   │   ├── common_steps.rb        # Navigation & generic steps
 │   │   ├── contact_steps.rb       # Contact-form validation steps
 │   │   ├── footer_steps.rb        # Footer link assertions
@@ -88,6 +90,7 @@ bundle exec cucumber -p resume
 bundle exec cucumber -p about
 bundle exec cucumber -p skills
 bundle exec cucumber -p theme
+bundle exec cucumber -p accessibility
 ```
 
 Or using raw tag expressions:
@@ -191,6 +194,7 @@ The window size isn't an environment variable — it's set directly in [`feature
 | `@about`         | About page                | Page loads with correct heading        |
 | `@skills`        | Skills page               | Page loads with correct heading        |
 | `@theme`         | Theme/dark mode           | Light mode default verification        |
+| `@accessibility` | Accessibility audits      | WCAG 2.0/2.1 AA scan of every page      |
 
 ---
 
@@ -210,6 +214,30 @@ The window size isn't an environment variable — it's set directly in [`feature
 - **Mobile emulation** — Chrome `add_emulation(device_name: 'Pixel 5')` mirrors Playwright's `Mobile Chrome` project.
 - **Download handling** — Chrome prefs pipe PDF downloads to the local [`downloads/`](downloads) folder; the resume step polls for completion and asserts the filename and non-zero file size.
 - **Screenshot on failure** — [`features/support/hooks.rb`](features/support/hooks.rb) saves PNGs to `reports/screenshots/` for post-mortem debugging.
+
+### Accessibility Audits (axe-core)
+
+- **[`axe-core-rspec`](https://github.com/dequelabs/axe-core-gems)** — Deque's official Ruby wrapper around `axe-core`, the same rule engine behind Lighthouse's accessibility audits and `@axe-core/playwright`. It ships a `be_axe_clean` RSpec matcher.
+- **[`features/step_definitions/accessibility_steps.rb`](features/step_definitions/accessibility_steps.rb)** — a single generic step, `Then('the page has no accessibility violations')`, that runs `expect(page).to be_axe_clean.according_to(:wcag2a, :wcag2aa, :wcag21aa)` against whatever page Capybara is currently on. Because `page` is the live Capybara/Selenium session, the check can run at any point in a scenario (post-login, mid-flow, after a validation error), not just on page load.
+- **[`features/accessibility.feature`](features/accessibility.feature)** — a `Scenario Outline` that visits every page on the site and asserts it has no WCAG 2.0 A/AA or 2.1 AA violations. Run it on its own with `bundle exec cucumber -p accessibility`.
+- **Wiring** — `require 'axe-rspec'` in [`env.rb`](features/support/env.rb) loads the matcher, and `World(Axe::Matchers)` makes `be_axe_clean` resolve to the real matcher inside Cucumber step definitions rather than falling through to RSpec's dynamic `be_*` predicate matcher.
+- **Reading a failure** — each violation reports the rule (e.g. `color-contrast`), every offending CSS selector/HTML snippet, and a fix suggestion with the actual vs. required values, so failures are actionable without cross-referencing external docs.
+
+<details>
+<summary>Chaining additional clauses</summary>
+
+`be_axe_clean` supports the same chainable clauses as the Playwright/`AxeBuilder` equivalent:
+
+```ruby
+expect(page).to be_axe_clean
+  .according_to(:wcag2a, :wcag2aa, :wcag21aa)
+  .within('.main')
+  .excluding('#third-party-widget')
+  .skipping('color-contrast')
+```
+
+`.within` / `.excluding` scope the scan to (or away from) a CSS selector, and `.skipping` ignores specific rule IDs — useful for provisionally silencing a known, tracked issue without disabling the whole audit.
+</details>
 
 ### Test State Isolation
 

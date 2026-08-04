@@ -9,4 +9,5 @@ group :test do
   gem 'rspec', '~> 3.13'
   gem 'rspec-expectations', '~> 3.13'
   gem 'rake', '~> 13.2'
+  gem 'axe-core-rspec', '~> 4.12' # axe-core accessibility audits via the be_axe_clean RSpec matcher
 end

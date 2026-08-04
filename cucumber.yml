@@ -11,3 +11,4 @@ resume: --tags @resume
 about: --tags @about
 skills: --tags @skills
 theme: --tags @theme
+accessibility: --tags @accessibility

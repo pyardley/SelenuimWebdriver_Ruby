@@ -2,6 +2,7 @@ require 'capybara'
 require 'capybara/cucumber'
 require 'selenium-webdriver'
 require 'rspec/expectations'
+require 'axe-rspec'
 require 'fileutils'
 
 # ---------------------------------------------------------------------------
@@ -76,6 +77,7 @@ Capybara.default_driver = driver_name
 Capybara.javascript_driver = driver_name
 
 World(RSpec::Matchers)
+World(Axe::Matchers)
 World(Module.new do
   def mobile?
     MOBILE
