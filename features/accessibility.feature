@@ -17,3 +17,20 @@ Feature: Accessibility
       | blog      |
       | resume    |
       | contact   |
+
+  Scenario: Contact form validation errors have no accessibility violations
+    Given the user is on the "contact" page
+    When the user clicks the Send Message button
+    Then the page has no accessibility violations
+
+  Scenario: Dark mode has no accessibility violations
+    Given the user is on the "home" page
+    When the user toggles dark mode
+    Then the page has no accessibility violations
+
+  # Run with MOBILE=true for this scenario to actually open the hamburger
+  # menu - see the "Run with mobile emulation" section of the README.
+  Scenario: Mobile navigation menu has no accessibility violations
+    Given the user is on the "home" page
+    When the user opens the mobile navigation menu
+    Then the page has no accessibility violations
